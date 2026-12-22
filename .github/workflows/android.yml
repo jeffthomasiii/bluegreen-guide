@@ -58,13 +58,17 @@ jobs:
         working-directory: android-build
         run: |
           python3 -m pip install Pillow
+          sudo apt-get update -qq
+          sudo apt-get install -y librsvg2-bin
+          rsvg-convert -w 512 -h 512 ../assets/brand/logo-package/svg/bluegreen-guide-app-icon.svg -o launcher-source.png
           python3 - <<'PY'
           from pathlib import Path
           from PIL import Image
-          im=Image.open('../assets/brand/logo-package/app-icons/bluegreen-guide-app-icon-512.png').convert('RGBA')
+          im=Image.open('launcher-source.png').convert('RGBA')
           res=Path('android/app/src/main/res')
           for folder,size in [('mdpi',48),('hdpi',72),('xhdpi',96),('xxhdpi',144),('xxxhdpi',192)]:
               for name in ['ic_launcher','ic_launcher_round']:
+                  (res/f'mipmap-{folder}').mkdir(parents=True, exist_ok=True)
                   im.resize((size,size),Image.Resampling.LANCZOS).save(res/f'mipmap-{folder}'/f'{name}.png')
           for p in (res/'mipmap-anydpi-v26').glob('ic_launcher*.xml'): p.unlink()
           PY
