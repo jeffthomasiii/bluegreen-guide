@@ -22,7 +22,10 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - uses: android-actions/setup-android@v3
+      - name: Verify Android SDK and install required packages
+        run: |
+          test -d "$ANDROID_HOME"
+          sdkmanager --install 'platforms;android-35' 'build-tools;35.0.0' 'platform-tools'
       - run: node scripts/validate-repo.js
       - name: Prepare Android project
         working-directory: android-build
