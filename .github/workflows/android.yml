@@ -72,9 +72,20 @@ jobs:
                   im.resize((size,size),Image.Resampling.LANCZOS).save(res/f'mipmap-{folder}'/f'{name}.png')
           for p in (res/'mipmap-anydpi-v26').glob('ic_launcher*.xml'): p.unlink()
           PY
+      - uses: gradle/actions/setup-gradle@v4
       - name: Build APK
         working-directory: android-build/android
-        run: bash gradlew assembleDebug assembleRelease
+        run: |
+          set -o pipefail
+          for attempt in 1 2 3; do
+            if bash gradlew --no-daemon --max-workers=2 assembleDebug assembleRelease 2>&1 | tee "$RUNNER_TEMP/gradle-build.log"; then
+              exit 0
+            fi
+            if ! grep -Eq '429|Too Many Requests' "$RUNNER_TEMP/gradle-build.log" || [ "$attempt" = 3 ]; then
+              exit 1
+            fi
+            sleep "$((attempt * 90))"
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: bluegreen-guide-android-test
