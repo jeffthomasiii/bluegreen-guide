@@ -25,7 +25,13 @@ jobs:
       - name: Verify Android SDK and install required packages
         run: |
           test -d "$ANDROID_HOME"
-          sdkmanager --install 'platforms;android-35' 'build-tools;35.0.0' 'platform-tools'
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -1)
+          test -x "$SDKMANAGER"
+          echo "Using $SDKMANAGER"
+          set +o pipefail
+          yes | "$SDKMANAGER" --licenses
+          set -o pipefail
+          "$SDKMANAGER" --install 'platforms;android-35' 'build-tools;35.0.0' 'platform-tools'
       - run: node scripts/validate-repo.js
       - name: Prepare Android project
         working-directory: android-build
