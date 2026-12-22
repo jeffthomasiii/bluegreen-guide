@@ -32,6 +32,7 @@ jobs:
           yes | "$SDKMANAGER" --licenses
           set -o pipefail
           "$SDKMANAGER" --install 'platforms;android-35' 'build-tools;35.0.0' 'platform-tools'
+      - run: node scripts/build-place-data-js.js
       - run: node scripts/validate-repo.js
       - name: Prepare Android project
         working-directory: android-build
