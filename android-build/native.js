@@ -1,7 +1,9 @@
 (() => {
  const cap=window.Capacitor;
  if(!cap?.isNativePlatform()) return;
+ document.documentElement.classList.add("bgg-android");
  const nav=cap.Plugins.BGGNavigation;
+ Object.defineProperty(navigator,"share",{configurable:true,value: data=>nav.share({text:[data.text,data.url].filter(Boolean).join("\n")})});
  const open=(url)=>{
   const u=new URL(url,location.href);
   const d=u.searchParams.get("destination");
@@ -20,5 +22,5 @@
  if(geo && navigator.geolocation){
   navigator.geolocation.getCurrentPosition=(success,error,options)=>geo.requestPermissions().then(()=>geo.getCurrentPosition(options||{})).then(success).catch(e=>error?.({code:1,message:e.message}));
  }
- cap.Plugins.App?.addListener("backButton",({canGoBack})=>{if(canGoBack)history.back();else cap.Plugins.App.minimizeApp();});
+
 })();
