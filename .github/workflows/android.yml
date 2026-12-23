@@ -47,8 +47,8 @@ jobs:
           import re
           p=Path('android/app/build.gradle')
           s=p.read_text()
-          s=re.sub(r'versionCode\s+\d+', 'versionCode 12002', s)
-          s=re.sub(r'versionName\s+"[^"]+"', 'versionName "1.2.0-alpha.2"', s)
+          s=re.sub(r'versionCode\s+\d+', 'versionCode 12003', s)
+          s=re.sub(r'versionName\s+"[^"]+"', 'versionName "1.2.0-alpha.3"', s)
           p.write_text(s)
           p=Path('android/app/src/main/AndroidManifest.xml')
           s=p.read_text().replace('</manifest>', '<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/><uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/></manifest>')
@@ -104,7 +104,7 @@ jobs:
           tools=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1 | xargs dirname)
           mkdir -p release
           "$tools/zipalign" -p -f 4 android-build/android/app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
-          "$tools/apksigner" sign --ks "$RUNNER_TEMP/bgg.jks" --ks-key-alias "$KEY_ALIAS" --ks-pass env:STORE_PASSWORD --key-pass env:KEY_PASSWORD --out release/bluegreen-guide-v1.2.0-alpha.2.apk "$RUNNER_TEMP/aligned.apk"
+          "$tools/apksigner" sign --ks "$RUNNER_TEMP/bgg.jks" --ks-key-alias "$KEY_ALIAS" --ks-pass env:STORE_PASSWORD --key-pass env:KEY_PASSWORD --out release/bluegreen-guide-v1.2.0-alpha.3.apk "$RUNNER_TEMP/aligned.apk"
           "$tools/apksigner" verify --verbose release/*.apk
           (cd release && sha256sum *.apk > SHA256SUMS.txt)
           rm -f "$RUNNER_TEMP/bgg.jks"
@@ -126,4 +126,4 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: gh release create android-v1.2.0-alpha.2 bluegreen-guide-v1.2.0-alpha.2.apk SHA256SUMS.txt --target "$GITHUB_SHA" --prerelease --title "BlueGreen Guide Android 1.2.0-alpha.2" --notes "Initial Android field-test build. Online map tiles require connectivity. Navigation hands off to compatible installed apps. Device testing required."
+        run: gh release create android-v1.2.0-alpha.3 bluegreen-guide-v1.2.0-alpha.3.apk SHA256SUMS.txt --target "$GITHUB_SHA" --prerelease --title "BlueGreen Guide Android 1.2.0-alpha.3" --notes "Initial Android field-test build. Online map tiles require connectivity. Navigation hands off to compatible installed apps. Device testing required."
