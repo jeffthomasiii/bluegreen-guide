@@ -1,0 +1,129 @@
+name: Android APK
+on:
+  pull_request:
+    paths: ['android-build/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish signed Android alpha release (main only)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Verify Android SDK and install required packages
+        run: |
+          test -d "$ANDROID_HOME"
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -1)
+          test -x "$SDKMANAGER"
+          echo "Using $SDKMANAGER"
+          set +o pipefail
+          yes | "$SDKMANAGER" --licenses
+          set -o pipefail
+          "$SDKMANAGER" --install 'platforms;android-35' 'build-tools;35.0.0' 'platform-tools'
+      - run: node scripts/build-place-data-js.js
+      - run: node scripts/validate-repo.js
+      - name: Prepare Android project
+        working-directory: android-build
+        run: |
+          npm install
+          node prepare.mjs
+          npx cap add android
+          npx cap sync android
+          cp MainActivity.java NavigationPlugin.java android/app/src/main/java/org/justathoughtblog/bluegreenguide/
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('android/app/build.gradle')
+          s=p.read_text()
+          s=re.sub(r'versionCode\s+\d+', 'versionCode 12003', s)
+          s=re.sub(r'versionName\s+"[^"]+"', 'versionName "1.2.0-alpha.3"', s)
+          p.write_text(s)
+          p=Path('android/app/src/main/AndroidManifest.xml')
+          s=p.read_text().replace('</manifest>', '<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/><uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/></manifest>')
+          p.write_text(s)
+          PY
+      - name: Apply launcher icon
+        working-directory: android-build
+        run: |
+          python3 -m pip install Pillow
+          sudo apt-get update -qq
+          sudo apt-get install -y librsvg2-bin
+          rsvg-convert -w 512 -h 512 ../assets/brand/logo-package/svg/bluegreen-guide-app-icon.svg -o launcher-source.png
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          im=Image.open('launcher-source.png').convert('RGBA')
+          res=Path('android/app/src/main/res')
+          for folder,size in [('mdpi',48),('hdpi',72),('xhdpi',96),('xxhdpi',144),('xxxhdpi',192)]:
+              for name in ['ic_launcher','ic_launcher_round']:
+                  (res/f'mipmap-{folder}').mkdir(parents=True, exist_ok=True)
+                  im.resize((size,size),Image.Resampling.LANCZOS).save(res/f'mipmap-{folder}'/f'{name}.png')
+          for p in (res/'mipmap-anydpi-v26').glob('ic_launcher*.xml'): p.unlink()
+          PY
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build APK
+        working-directory: android-build/android
+        run: |
+          set -o pipefail
+          for attempt in 1 2 3; do
+            if bash gradlew --no-daemon --max-workers=2 assembleDebug assembleRelease 2>&1 | tee "$RUNNER_TEMP/gradle-build.log"; then
+              exit 0
+            fi
+            if ! grep -Eq '429|Too Many Requests' "$RUNNER_TEMP/gradle-build.log" || [ "$attempt" = 3 ]; then
+              exit 1
+            fi
+            sleep "$((attempt * 90))"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bluegreen-guide-android-test
+          path: android-build/android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Sign release
+        if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -eu
+          test -n "$KEYSTORE"
+          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/bgg.jks"
+          tools=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1 | xargs dirname)
+          mkdir -p release
+          "$tools/zipalign" -p -f 4 android-build/android/app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
+          "$tools/apksigner" sign --ks "$RUNNER_TEMP/bgg.jks" --ks-key-alias "$KEY_ALIAS" --ks-pass env:STORE_PASSWORD --key-pass env:KEY_PASSWORD --out release/bluegreen-guide-v1.2.0-alpha.3.apk "$RUNNER_TEMP/aligned.apk"
+          "$tools/apksigner" verify --verbose release/*.apk
+          (cd release && sha256sum *.apk > SHA256SUMS.txt)
+          rm -f "$RUNNER_TEMP/bgg.jks"
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
+        with:
+          name: signed-release
+          path: release/
+  publish:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: signed-release
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release create android-v1.2.0-alpha.3 bluegreen-guide-v1.2.0-alpha.3.apk SHA256SUMS.txt --target "$GITHUB_SHA" --prerelease --title "BlueGreen Guide Android 1.2.0-alpha.3" --notes "Initial Android field-test build. Online map tiles require connectivity. Navigation hands off to compatible installed apps. Device testing required."

@@ -1,0 +1,34 @@
+@media (max-width: 900px) {
+html.bgg-android { --mobile-appbar-height: calc(44px + var(--mobile-safe-top)); --mobile-nav-height: calc(58px + var(--mobile-safe-bottom)); }
+.bgg-android .mobile-app-bar { min-height: var(--mobile-appbar-height); padding: max(4px,var(--mobile-safe-top)) 14px 4px; background:#fbfdff; }
+.bgg-android .mobile-brand-link img { max-height:32px; width:auto; }
+.bgg-android .mobile-bottom-nav { background:#fbfdff; backdrop-filter:none; }
+.bgg-android .mobile-nav-button { min-height:48px; }
+.bgg-android .mobile-explore-intro { min-height:150px; padding:14px 16px 25px; }
+.bgg-android .mobile-explore-intro h1 { font-size:clamp(24px,7vw,32px); }
+.bgg-android .mobile-explore-search-row { margin-top:8px; }
+.bgg-android .mobile-hero-caption { max-width:90%; bottom:5px; }
+.bgg-android .detail-panel:not(.mobile-sheet-collapsed) .detail-hero { height:clamp(140px,24dvh,200px); }
+.bgg-android .detail-panel:not(.mobile-sheet-collapsed) .detail-actions { padding:8px 16px; margin-bottom:0; background:#fbfdff; }
+.bgg-android .mobile-more-card { min-height:112px; gap:8px; padding:12px 14px; }
+.bgg-android .mobile-more-card > span { margin-top:0; }
+.bgg-android .mobile-nearby-main,.bgg-android [data-open-saved] { -webkit-touch-callout:none; user-select:none; }
+}
+
+.bgg-onboard { box-sizing:border-box; width:min(92vw,480px); max-height:85dvh; overflow:auto; border:1px solid #c9dce4; border-radius:18px; padding:20px; background:#fbfdff; color:#10252e; font:inherit; }
+.bgg-onboard::backdrop { background:rgba(16,37,46,.65); }
+.bgg-onboard h2 { margin:0 0 12px; color:#0f4f67; font-size:24px; }
+.bgg-onboard p { margin:10px 0; line-height:1.5; }
+.bgg-onboard details { padding:10px 0; border-bottom:1px solid #c9dce4; }
+.bgg-onboard label { display:flex; align-items:center; gap:10px; margin:16px 0; }
+.bgg-onboard input { width:22px; height:22px; accent-color:#176f8f; }
+.bgg-onboard button,.bgg-app-info button { min-height:44px; padding:10px 14px; border:1px solid #c9dce4; border-radius:10px; background:#fbfdff; color:#0f4f67; font:inherit; }
+.bgg-onboard button[data-act="agree"],.bgg-onboard button[data-act="next"],.bgg-onboard button[data-act="start"] { background:#176f8f; color:white; }
+.bgg-onboard button:disabled { opacity:.5; }
+.bgg-onboard small { color:#176f8f; font-weight:700; }
+.bgg-tour-buttons { display:flex; gap:8px; justify-content:space-between; }
+.bgg-tour-active .bgg-onboard { position:fixed; top:var(--tour-top,auto); bottom:var(--tour-bottom,12px); margin:0 auto; }
+.bgg-tour-active .bgg-onboard::backdrop { background:transparent; }
+.bgg-tour-target { outline:3px solid #176f8f !important; outline-offset:3px; box-shadow:0 0 0 9999px rgba(16,37,46,.48) !important; }
+.bgg-app-info { margin:16px 0; display:grid; gap:6px; }
+.bgg-app-info button { text-align:left; }
