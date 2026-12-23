@@ -7,6 +7,7 @@
  let view=document.body.dataset.mobileView;
  new MutationObserver(()=>{const next=document.body.dataset.mobileView;if(next!==view){if(view)stack.push(view);view=next;}}).observe(document.body,{attributes:true,attributeFilter:["data-mobile-view"]});
  cap.Plugins.App?.addListener("backButton",()=>{
+  const onboarding=document.querySelector(".bgg-onboard[open]");if(onboarding){onboarding.dispatchEvent(new Event("cancel",{cancelable:true}));return;}
   if(click(".mobile-action-sheet-backdrop:not([hidden]) [data-sheet-close]"))return;
   if(click(".mobile-settings-panel:not([hidden]) [data-close-settings]"))return;
   if(click(".detail-panel:not([hidden]) [data-close-detail], .detail-panel:not([hidden]) .detail-back"))return;
@@ -15,7 +16,7 @@
   cap.Plugins.App.minimizeApp();
  });
  const note=document.querySelector(".mobile-more-note");
- if(note){const version=document.createElement("span");version.textContent="Android 1.2.0-alpha.2 · Preview 2";note.append(version);}
+ if(note){const version=document.createElement("span");version.textContent="Android 1.2.0-alpha.3 · Preview 3";note.append(version);}
  let start=null,timer=null,suppress=false;
  const cancel=()=>{clearTimeout(timer);timer=null;};
  document.addEventListener("pointerdown",e=>{
