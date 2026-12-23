@@ -13,6 +13,8 @@ let html=fs.readFileSync(path.join(out,'index.html'),'utf8');
 html=html.replaceAll('https://unpkg.com/leaflet@1.9.4/dist/','leaflet/').replace(/<script src="pwa\.js"><\/script>/,'').replace('<script src="app.js">','<script src="native.js"></script>\n    <script src="app.js">');
 html=html.replace('</head>','<link rel="stylesheet" href="native.css" /></head>').replace('</body>','<script src="native-interactions.js"></script></body>');
 fs.copyFileSync('native-interactions.js',path.join(out,'native-interactions.js'));
+fs.copyFileSync('onboarding.js',path.join(out,'onboarding.js'));
+html=html.replace('</body>','<script src="onboarding.js"></script></body>');
 fs.writeFileSync(path.join(out,'index.html'),html);
 const planning=path.join(out,'mobile-planning.js');
 fs.writeFileSync(planning,fs.readFileSync(planning,'utf8').replace('const url = new URL(location.href);','const url = new URL("https://bgg.justathoughtblog.org/");'));
