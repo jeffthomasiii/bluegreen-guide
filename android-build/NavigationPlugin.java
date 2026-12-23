@@ -18,6 +18,13 @@ public class NavigationPlugin extends Plugin {
    catch(Exception failure){call.reject("No compatible maps application");}
   }
  }
+ @PluginMethod public void share(PluginCall call) {
+  Intent intent = new Intent(Intent.ACTION_SEND);
+  intent.setType("text/plain");
+  intent.putExtra(Intent.EXTRA_TEXT, call.getString("text",""));
+  try { getActivity().startActivity(Intent.createChooser(intent, "Share place")); call.resolve(); }
+  catch(Exception e){call.reject("Sharing unavailable");}
+ }
  @PluginMethod public void external(PluginCall call){
   String url=call.getString("url","");
   Uri uri=Uri.parse(url);
