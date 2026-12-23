@@ -1,0 +1,16 @@
+@media (max-width: 900px) {
+html.bgg-android { --mobile-appbar-height: calc(44px + var(--mobile-safe-top)); --mobile-nav-height: calc(58px + var(--mobile-safe-bottom)); }
+.bgg-android .mobile-app-bar { min-height: var(--mobile-appbar-height); padding: max(4px,var(--mobile-safe-top)) 14px 4px; background:#fbfdff; }
+.bgg-android .mobile-brand-link img { max-height:32px; width:auto; }
+.bgg-android .mobile-bottom-nav { background:#fbfdff; backdrop-filter:none; }
+.bgg-android .mobile-nav-button { min-height:48px; }
+.bgg-android .mobile-explore-intro { min-height:150px; padding:14px 16px 25px; }
+.bgg-android .mobile-explore-intro h1 { font-size:clamp(24px,7vw,32px); }
+.bgg-android .mobile-explore-search-row { margin-top:8px; }
+.bgg-android .mobile-hero-caption { max-width:90%; bottom:5px; }
+.bgg-android .detail-panel:not(.mobile-sheet-collapsed) .detail-hero { height:clamp(140px,24dvh,200px); }
+.bgg-android .detail-panel:not(.mobile-sheet-collapsed) .detail-actions { padding:8px 16px; margin-bottom:0; background:#fbfdff; }
+.bgg-android .mobile-more-card { min-height:112px; gap:8px; padding:12px 14px; }
+.bgg-android .mobile-more-card > span { margin-top:0; }
+.bgg-android .mobile-nearby-main,.bgg-android [data-open-saved] { -webkit-touch-callout:none; user-select:none; }
+}
